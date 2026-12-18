@@ -27,6 +27,8 @@ type DayState =
  */
 export function RecordsPage({ date, today, workout, refreshToken, onDateChange, onEditDay }: RecordsPageProps) {
   const [day, setDay] = useState<DayState>({ phase: 'loading' })
+  // 读取失败后的页面内重试：同日期重取不能依赖父组件改 prop（同值不触发 effect）
+  const [retryTick, setRetryTick] = useState(0)
   const guardRef = useRef(new RequestGuard())
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function RecordsPage({ date, today, workout, refreshToken, onDateChange, 
             : new WorkoutServiceError('UNKNOWN', String(error), true)
         setDay({ phase: 'error', message: serviceError.message, retryable: serviceError.retryable })
       })
-  }, [date, refreshToken, workout])
+  }, [date, refreshToken, workout, retryTick])
 
   const isToday = date === today
   const dateText = useMemo(
@@ -119,7 +121,7 @@ export function RecordsPage({ date, today, workout, refreshToken, onDateChange, 
               type="button"
               className={styles.retryButton}
               disabled={!day.retryable}
-              onClick={() => onDateChange(date)}
+              onClick={() => setRetryTick((tick) => tick + 1)}
             >
               <RetryIcon size={18} />
               重新读取

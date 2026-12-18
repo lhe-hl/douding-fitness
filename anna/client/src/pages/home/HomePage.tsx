@@ -161,7 +161,6 @@ function WeekCard({
               className={styles.chartCol}
               style={{ ['--bar-h' as string]: `${heightPct}%` }}
               aria-label={`${label}${slot.isFuture ? '' : '，查看详情'}`}
-              title={slot.summary ? `${minutes} 分钟` : undefined}
               onClick={() => onOpenRecords(slot.date)}
             >
               <span
@@ -170,14 +169,15 @@ function WeekCard({
               >
                 {slot.summary ? minutes : '0'}
               </span>
-              {slot.summary ? (
-                <span className={styles.bar} aria-hidden="true" />
-              ) : (
-                <span
-                  className={`${styles.barDash} ${slot.isToday ? styles.barDashToday : ''}`}
-                  aria-hidden="true"
-                />
-              )}
+              <span className={styles.barTrack} aria-hidden="true">
+                {slot.summary ? (
+                  <span className={styles.bar} />
+                ) : (
+                  <span
+                    className={`${styles.barDash} ${slot.isToday ? styles.barDashToday : ''}`}
+                  />
+                )}
+              </span>
               <span
                 className={`${styles.dayLabel} ${slot.isToday ? styles.dayLabelToday : ''} ${
                   slot.isFuture ? styles.dayLabelFuture : ''

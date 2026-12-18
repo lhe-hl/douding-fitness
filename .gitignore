@@ -40,3 +40,6 @@ Thumbs.db
 
 # WeChat DevTools user cache
 project.private.config.json
+
+# Local design-review tool cache
+.taste-skill/

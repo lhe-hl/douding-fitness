@@ -19,9 +19,15 @@ export function createPlatform(): Promise<PlatformContext> {
 async function buildPlatform(): Promise<PlatformContext> {
   if (__DATA_MODE__ === 'mock') {
     const mockGateway = new MockWorkoutGateway()
+    const params = new URLSearchParams(window.location.search)
     // ?seed=demo：显式开发入口，填充与设计参考一致的演示数据（仅模拟模式）
-    if (new URLSearchParams(window.location.search).get('seed') === 'demo') {
+    if (params.get('seed') === 'demo') {
       seedDemoData(mockGateway, localTodayString())
+    }
+    // ?failure=save|get|home：显式开发入口，演示对应操作的失败与重试态（仅模拟模式）
+    const failure = params.get('failure')
+    if (failure === 'save' || failure === 'get' || failure === 'home') {
+      mockGateway.failureMode = failure
     }
     return {
       gateway: mockGateway,
