@@ -1,0 +1,10 @@
+# 生成目录：可从源码与锁文件完整重建
+bundle/
+
+# 构建缓存
+.vite/
+*.tsbuildinfo
+
+# 调试产物与本地环境
+fixtures/*.local.jsonl
+.env.local

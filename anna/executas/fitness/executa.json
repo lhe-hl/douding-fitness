@@ -1,0 +1,9 @@
+{
+  "slug": "fitness",
+  "name": "fitness",
+  "version": "0.1.0",
+  "executa_type": "tool",
+  "description": "豆丁健身训练记录工具：按日保存与读取（APS tool 作用域）",
+  "tool_id": "tool-dev-douding-fitness-fitness",
+  "type": "node"
+}

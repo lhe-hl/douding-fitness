@@ -1,0 +1,28 @@
+{
+  "name": "douding-fitness-anna",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "豆丁健身 Anna 版工作区：React 前端 + Node.js Executa 工具 + 共享契约",
+  "packageManager": "pnpm@10.33.1",
+  "scripts": {
+    "dev:web": "pnpm --dir client run dev",
+    "dev:anna": "pnpm run build && pnpm exec anna-app dev --no-llm",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "vitest run",
+    "build": "pnpm --dir executas/fitness run build && pnpm --dir client run build",
+    "validate": "pnpm exec anna-app validate --strict",
+    "executa:describe": "pnpm --dir executas/fitness exec anna-app executa dev --describe"
+  },
+  "devDependencies": {
+    "@anna-ai/cli": "0.1.77",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
