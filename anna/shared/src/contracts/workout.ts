@@ -23,6 +23,7 @@ export interface WorkoutGateway {
 export const FITNESS_TOOL_OPERATIONS = {
   saveDay: 'saveDay',
   getDay: 'getDay',
+  getHome: 'getHome',
 } as const
 
 export type FitnessToolOperation =
