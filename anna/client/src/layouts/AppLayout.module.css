@@ -1,0 +1,211 @@
+/* 双端应用框架：≥1024 左侧导航；<1024 底部导航 + 独立圆形快捷操作 */
+
+.shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+/* ---------- 桌面侧边栏 ---------- */
+
+.sidebar {
+  display: none;
+}
+
+.brand {
+  display: none;
+}
+
+.sideNav {
+  display: none;
+}
+
+.sideItem {
+  display: none;
+}
+
+.topRow {
+  display: none;
+}
+
+/* ---------- 主内容 ---------- */
+
+.main {
+  min-width: 0;
+}
+
+.scrollArea {
+  height: calc(100vh - var(--bottomnav-height));
+  height: calc(100dvh - var(--bottomnav-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.content {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-4);
+}
+
+.bottomGuard {
+  height: var(--space-5);
+}
+
+/* ---------- 手机底部导航 ---------- */
+
+.bottomNav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  height: var(--bottomnav-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.bottomItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.bottomItemActive {
+  color: var(--green-700);
+}
+
+.bottomGhost {
+  /* 第三列占位：让导航项在窄屏居中，右侧区域留给快捷操作 */
+}
+
+/* ---------- 独立圆形快捷操作（<1024） ---------- */
+
+.fabWrap {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--bottomnav-height) + env(safe-area-inset-bottom) + var(--space-4));
+  z-index: 40;
+}
+
+/* ---------- ≥768：平板保留底部导航，内容居中 ---------- */
+
+@media (min-width: 768px) {
+  .content {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+
+/* ---------- ≥1024：左侧导航布局 ---------- */
+
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: var(--sidebar-width) 1fr;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--space-4);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-2);
+  }
+
+  .brandMark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--green-700);
+    color: #fff;
+  }
+
+  .brandName {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .sideNav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .sideItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 46px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-control);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .sideItemActive {
+    background: var(--green-100);
+    color: var(--green-700);
+  }
+
+  .topRow {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-5) var(--space-6) 0;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .topSpacer {
+    flex: 1;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .scrollArea {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+
+  .content {
+    padding-top: var(--space-4);
+  }
+
+  .bottomNav,
+  .fabWrap {
+    display: none;
+  }
+}

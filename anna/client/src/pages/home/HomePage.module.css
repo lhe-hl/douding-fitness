@@ -1,0 +1,550 @@
+/* 首页：问候 + 三卡片。窄屏纵向；768–1023 本周横跨整行；≥1024 左列本周/今日、右列最近训练 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---------- 问候 ---------- */
+
+.greeting {
+  padding: var(--space-3) var(--space-1) var(--space-1);
+}
+
+.dateLine {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.greetingTitle {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+}
+
+/* ---------- 网格 ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .page {
+    gap: var(--space-4);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 本周横跨整行，今日与最近并排（06：768–1023 布局） */
+  .areaWeek {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 无历史：主列居中收窄，不保留空白右栏 */
+@media (min-width: 768px) {
+  .gridNoRecent {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .greetingTitle {
+    font-size: 30px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'week recent'
+      'today recent';
+  }
+
+  .areaWeek {
+    grid-column: auto;
+    grid-area: week;
+  }
+
+  .areaToday {
+    grid-area: today;
+  }
+
+  .areaRecent {
+    grid-area: recent;
+  }
+
+  .gridNoRecent {
+    grid-template-areas:
+      'week'
+      'today';
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+  }
+}
+
+/* ---------- 卡片 ---------- */
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: var(--space-5);
+    border-radius: 22px;
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cardIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.cardIconGreen {
+  background: var(--green-100);
+  color: var(--green-700);
+}
+
+.cardIconBlue {
+  background: #e5f0fa;
+  color: var(--blue-600);
+}
+
+.cardIconOrange {
+  background: #fdf0e0;
+  color: var(--orange-500);
+}
+
+.cardTitle {
+  font-size: 18px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.cardLink:hover {
+  color: var(--text);
+}
+
+/* ---------- 本周统计 ---------- */
+
+.statRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.statValue {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+}
+
+.statUnit {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.statDivider {
+  width: 1px;
+  height: 34px;
+  background: var(--border);
+}
+
+/* ---------- 七日柱形 ---------- */
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.chartCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 44px;
+  /* 柱形区域固定高度：标签 + 柱 + 星期 + 部位 */
+  height: 176px;
+  padding-top: var(--space-1);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.chartCol:not(:disabled):hover {
+  background: rgba(60, 60, 67, 0.04);
+}
+
+.chartCol:disabled {
+  cursor: default;
+}
+
+.barValue {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-height: 16px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.barValueHidden {
+  visibility: hidden;
+}
+
+.bar {
+  width: 16px;
+  max-width: 60%;
+  height: var(--bar-h, 0%);
+  min-height: 10px;
+  background: var(--green-500);
+  border-radius: var(--radius-bar) var(--radius-bar) 2px 2px;
+  transition: height 200ms ease;
+}
+
+.chartCol:not(:disabled):hover .bar {
+  background: var(--green-700);
+}
+
+.barDash {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--chart-dash);
+  margin-bottom: 3px;
+}
+
+.barDashToday {
+  background: var(--green-500);
+  opacity: 0.45;
+}
+
+.dayLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.dayLabelToday {
+  background: var(--green-100);
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+.dayLabelFuture {
+  opacity: 0.5;
+}
+
+.partLabel {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-tertiary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 13px;
+}
+
+.partLabelHidden {
+  visibility: hidden;
+}
+
+/* ---------- 今日训练 ---------- */
+
+.todayEmpty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.todayEmptyText {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border-radius: 14px;
+  background: var(--green-700);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  transition: background 150ms ease;
+}
+
+.primaryButton:hover {
+  background: #066335;
+}
+
+.primaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.todayBody {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 64px;
+}
+
+.todayInfo {
+  min-width: 0;
+}
+
+.todayParts {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.todayNote {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.todayRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+}
+
+.todayMinutes {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.todayMinutesValue {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.todayMinutesUnit {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.editLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--blue-600);
+  font-size: 15px;
+}
+
+.doneBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--green-100);
+  color: var(--green-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- 最近训练 ---------- */
+
+.recentList {
+  display: flex;
+  flex-direction: column;
+}
+
+.recentList li + li {
+  border-top: 1px solid var(--border);
+}
+
+.recentRow {
+  display: grid;
+  grid-template-columns: auto minmax(72px, auto) 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  text-align: left;
+}
+
+.recentIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.recentDate {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.recentParts {
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recentMinutes {
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.recentMore {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+/* ---------- 错误与过期横幅 ---------- */
+
+.errorCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--red-100);
+}
+
+.errorText {
+  color: var(--red-600);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--green-700);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.staleBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: #fdf0e0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.retryLink {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  color: var(--green-700);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- 骨架 ---------- */
+
+.skHead {
+  height: 36px;
+  width: 40%;
+}
+
+.skStats {
+  height: 44px;
+  width: 60%;
+}
+
+.skChart {
+  height: 176px;
+  width: 100%;
+}
+
+.skToday {
+  height: 64px;
+  width: 100%;
+}
+
+.skRows {
+  height: 120px;
+  width: 100%;
+}

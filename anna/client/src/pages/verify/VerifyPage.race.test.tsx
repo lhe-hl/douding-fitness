@@ -38,6 +38,11 @@ class DeferredGateway implements WorkoutGateway {
       this.getCalls.push({ date: input.date, resolve, reject })
     })
   }
+
+  getHome(): Promise<never> {
+    // 验证页不使用 getHome；显式失败以免误用
+    return Promise.reject(new Error('getHome 不应被验证页调用'))
+  }
 }
 
 const TODAY = '2026-12-18'
