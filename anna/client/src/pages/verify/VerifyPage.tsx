@@ -73,6 +73,9 @@ export function VerifyPage({ platform }: { platform: PlatformContext }) {
 
   useEffect(() => {
     if (date === '') {
+      // 清空日期：使在途读取令牌全部失效（等效于发起一次新请求的令牌推进），
+      // 旧读取无论成功还是失败都不得再覆盖当前空闲视图
+      guardRef.current.begin()
       setResult({ phase: 'idle' })
       return
     }

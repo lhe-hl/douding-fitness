@@ -218,3 +218,132 @@ describe('T05 回归：保存跨日期竞态', () => {
     expect(status.textContent).toBe(`已保存 ${TODAY} · 30 分钟`)
   })
 })
+
+describe('T05 回归：读取期间清空日期', () => {
+  /**
+   * 二审复现路径：预存 12-18 记录 → 读取在途时清空日期 → 放行读取。
+   * 修复前：清空后结果区被旧响应重新填上记录，日期框仍为空。
+   * 修复后：清空即令全部在途读取失效，成功与失败回调都不得覆盖空闲视图。
+   */
+
+  const IDLE_TEXT = '选择日期后显示当日记录'
+
+  it('在途读取延迟成功：清空日期后响应不覆盖空闲视图，随后选择有效日期仍可读取', async () => {
+    const gateway = renderPage()
+    await settle(() => {
+      gateway.getCalls[0]!.resolve(null)
+    })
+
+    // 切到其他日期，制造一个在途读取
+    await settle(() => {
+      changeDate(OTHER_DATE)
+    })
+    expect(gateway.getCalls).toHaveLength(2)
+
+    // 在途期间清空日期
+    await settle(() => {
+      changeDate('')
+    })
+    expect(screen.getByText(IDLE_TEXT)).toBeTruthy()
+
+    // 放行在途读取（成功携带记录）
+    await settle(() => {
+      gateway.getCalls[1]!.resolve(OTHER_RECORD)
+    })
+
+    // 结果区保持空闲，不得出现旧日期的记录内容
+    expect(screen.getByText(IDLE_TEXT)).toBeTruthy()
+    expect(screen.queryByText(OTHER_DATE)).toBeNull()
+    expect(screen.queryByText(OTHER_RECORD.notes!)).toBeNull()
+
+    // 随后选择有效日期仍可正常读取
+    await settle(() => {
+      changeDate(OTHER_DATE)
+    })
+    expect(gateway.getCalls).toHaveLength(3)
+    await settle(() => {
+      gateway.getCalls[2]!.resolve(OTHER_RECORD)
+    })
+    expect(screen.getByText(OTHER_DATE)).toBeTruthy()
+    expect(screen.getByText(OTHER_RECORD.notes!)).toBeTruthy()
+  })
+
+  it('在途读取延迟失败：清空日期后错误不覆盖空闲视图', async () => {
+    const gateway = renderPage()
+    await settle(() => {
+      gateway.getCalls[0]!.resolve(null)
+    })
+
+    await settle(() => {
+      changeDate(OTHER_DATE)
+    })
+    await settle(() => {
+      changeDate('')
+    })
+    expect(screen.getByText(IDLE_TEXT)).toBeTruthy()
+
+    // 放行在途读取（失败）
+    await settle(() => {
+      gateway.getCalls[1]!.reject(new Error('STORAGE_UPSTREAM 存储服务暂时不可用，请稍后重试'))
+    })
+
+    // 结果区保持空闲，不显示读取失败错误
+    expect(screen.getByText(IDLE_TEXT)).toBeTruthy()
+    expect(screen.queryByText(/读取失败/)).toBeNull()
+
+    // 随后选择有效日期仍可正常读取
+    await settle(() => {
+      changeDate(OTHER_DATE)
+    })
+    expect(gateway.getCalls).toHaveLength(3)
+    await settle(() => {
+      gateway.getCalls[2]!.resolve(OTHER_RECORD)
+    })
+    expect(screen.getByText(OTHER_RECORD.notes!)).toBeTruthy()
+  })
+
+  it('保存成功后读回期间清空日期：读回响应不覆盖空闲视图', async () => {
+    const gateway = renderPage()
+    await settle(() => {
+      gateway.getCalls[0]!.resolve(null)
+    })
+
+    selectChest()
+    clickSave()
+    // 保存响应在日期未变时放行：触发对当日的读回
+    await settle(() => {
+      gateway.saveCalls[0]!.resolve(TODAY_RECORD)
+    })
+    const statusAfterSave = screen.getByTestId('status')
+    expect(statusAfterSave.textContent).toBe(`已保存 ${TODAY} · 30 分钟`)
+    expect(gateway.getCalls).toHaveLength(2)
+    expect(gateway.getCalls[1]!.date).toBe(TODAY)
+
+    // 读回在途期间清空日期
+    await settle(() => {
+      changeDate('')
+    })
+    expect(screen.getByText(IDLE_TEXT)).toBeTruthy()
+
+    // 放行读回响应（携带当日记录）
+    await settle(() => {
+      gateway.getCalls[1]!.resolve(TODAY_RECORD)
+    })
+
+    // 结果区保持空闲；状态保留已保存的原日期信息
+    expect(screen.getByText(IDLE_TEXT)).toBeTruthy()
+    expect(screen.queryByText('30 分钟')).toBeNull()
+    expect(screen.getByTestId('status').textContent).toBe(`已保存 ${TODAY} · 30 分钟`)
+
+    // 随后选择有效日期仍可正常读取
+    await settle(() => {
+      changeDate(TODAY)
+    })
+    expect(gateway.getCalls).toHaveLength(3)
+    await settle(() => {
+      gateway.getCalls[2]!.resolve(TODAY_RECORD)
+    })
+    expect(screen.getByText('30 分钟')).toBeTruthy()
+    expect(screen.getByText(TODAY)).toBeTruthy()
+  })
+})
