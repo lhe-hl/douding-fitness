@@ -8,3 +8,6 @@ bundle/
 # 调试产物与本地环境
 fixtures/*.local.jsonl
 .env.local
+
+# Taste Skill 视觉检查工具缓存（本地输出，不入库）
+.taste-skill/

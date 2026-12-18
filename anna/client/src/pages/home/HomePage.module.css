@@ -1,4 +1,4 @@
-/* 首页：问候 + 三卡片。窄屏纵向；768–1023 本周横跨整行；≥1024 左列本周/今日、右列最近训练 */
+/* 首页：问候 + 三卡片（方案 B）。窄屏纵向；768–1023 本周横跨整行；≥1024 左列本周/今日、右列最近。 */
 
 .page {
   display: flex;
@@ -6,23 +6,55 @@
   gap: var(--space-3);
 }
 
-/* ---------- 问候 ---------- */
+/* 无历史：整页收窄居中，问候与卡片共用对齐边界（H07 空账户居中） */
+@media (min-width: 768px) {
+  .pageNarrow {
+    max-width: 640px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+/* ---------- 问候 + 桌面右上操作（同一行，减少顶部空白） ---------- */
 
 .greeting {
-  padding: var(--space-3) var(--space-1) var(--space-1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1) var(--space-1);
+}
+
+.greetingText {
+  min-width: 0;
 }
 
 .dateLine {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
   margin-bottom: 2px;
 }
 
 .greetingTitle {
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 700;
   letter-spacing: 0.2px;
-  line-height: 1.25;
+  line-height: 1.2;
+}
+
+.headerAction {
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .greetingTitle {
+    font-size: 32px;
+  }
+
+  .headerAction {
+    display: block;
+  }
 }
 
 /* ---------- 网格 ---------- */
@@ -49,19 +81,7 @@
   }
 }
 
-/* 无历史：主列居中收窄，不保留空白右栏 */
-@media (min-width: 768px) {
-  .gridNoRecent {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 640px;
-  }
-}
-
 @media (min-width: 1024px) {
-  .greetingTitle {
-    font-size: 30px;
-  }
-
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
@@ -87,7 +107,6 @@
       'week'
       'today';
     grid-template-columns: minmax(0, 1fr);
-    max-width: 640px;
   }
 }
 
@@ -106,6 +125,7 @@
   .card {
     padding: var(--space-5);
     border-radius: 22px;
+    gap: var(--space-5);
   }
 }
 
@@ -113,6 +133,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .cardIcon {
@@ -141,9 +162,14 @@
 }
 
 .cardTitle {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   flex: 1;
+  min-width: 0;
+  /* 极端挤压（如 200% 缩放模拟）时截断省略，不逐字竖排 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cardLink {
@@ -154,6 +180,8 @@
   padding: 0 var(--space-2);
   color: var(--text-secondary);
   font-size: 14px;
+  flex-shrink: 0;
+  margin-right: calc(var(--space-2) * -1);
 }
 
 .cardLink:hover {
@@ -164,8 +192,9 @@
 
 .statRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4) var(--space-5);
 }
 
 .stat {
@@ -176,7 +205,7 @@
 }
 
 .statValue {
-  font-size: 40px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.5px;
@@ -189,8 +218,18 @@
 
 .statDivider {
   width: 1px;
-  height: 34px;
+  height: 26px;
   background: var(--border);
+}
+
+@media (min-width: 768px) {
+  .statValue {
+    font-size: 40px;
+  }
+
+  .statDivider {
+    height: 32px;
+  }
 }
 
 /* ---------- 七日柱形 ---------- */
@@ -224,9 +263,10 @@
 .barValue {
   display: flex;
   align-items: flex-end;
-  height: 18px;
+  height: 16px;
   font-size: 12px;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--text);
 }
 
 .barValueHidden {
@@ -239,12 +279,11 @@
   align-items: flex-end;
   justify-content: center;
   width: 100%;
-  height: 104px;
+  height: 72px;
 }
 
 .bar {
-  width: 16px;
-  max-width: 60%;
+  width: min(20px, 62%);
   height: var(--bar-h, 0%);
   min-height: 8px;
   background: var(--green-500);
@@ -257,7 +296,7 @@
 }
 
 .barDash {
-  width: 14px;
+  width: min(20px, 62%);
   height: 4px;
   border-radius: 2px;
   background: var(--chart-dash);
@@ -269,13 +308,13 @@
   opacity: 0.45;
 }
 
-/* 星期标签：统一固定高度，今天胶囊不改变列高 */
+/* 星期标签：统一固定高度；手机今天为绿色加粗文字，≥768 为浅绿胶囊 */
 .dayLabel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 26px;
-  height: 22px;
+  height: 20px;
   padding: 0 6px;
   border-radius: var(--radius-pill);
   font-size: 13px;
@@ -283,7 +322,6 @@
 }
 
 .dayLabelToday {
-  background: var(--green-100);
   color: var(--green-700);
   font-weight: 600;
 }
@@ -292,7 +330,7 @@
   opacity: 0.5;
 }
 
-/* 部位简称：可读性优先，不小于 12px 且用二级文字色 */
+/* 部位简称：柱状图空间有限，允许简称；可读性不小于 12px */
 .partLabel {
   height: 14px;
   font-size: 12px;
@@ -310,7 +348,35 @@
 
 @media (min-width: 768px) {
   .barTrack {
-    height: 120px;
+    height: 96px;
+  }
+
+  .bar {
+    width: min(32px, 68%);
+  }
+
+  .dayLabel {
+    height: 22px;
+  }
+
+  .dayLabelToday {
+    background: var(--green-100);
+  }
+}
+
+/* 空账户：无数据柱形压缩高度、隐藏数值行，避免大面积空白 */
+.chartEmpty .barValue {
+  display: none;
+}
+
+.chartEmpty .barTrack {
+  height: 36px;
+  margin-top: 6px;
+}
+
+@media (min-width: 768px) {
+  .chartEmpty .barTrack {
+    height: 44px;
   }
 }
 
@@ -319,12 +385,17 @@
 .todayEmpty {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-2) 0;
 }
 
-.todayEmptyText {
-  font-size: 15px;
+.todayEmptyTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.todayEmptyHint {
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
@@ -341,6 +412,7 @@
   font-size: 17px;
   font-weight: 600;
   transition: background 150ms ease;
+  margin-top: var(--space-2);
 }
 
 .primaryButton:hover {
@@ -352,12 +424,11 @@
   cursor: not-allowed;
 }
 
+/* 记录态：手机标题/备注占满行宽（多部位自然换行），时长与编辑独立成行防挤压 */
 .todayBody {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 64px;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .todayInfo {
@@ -365,13 +436,13 @@
 }
 
 .todayParts {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .todayNote {
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: 14px;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
@@ -381,11 +452,11 @@
   overflow: hidden;
 }
 
-.todayRight {
+.todayMeta {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  flex-shrink: 0;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .todayMinutes {
@@ -396,7 +467,7 @@
 }
 
 .todayMinutesValue {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
 }
@@ -409,11 +480,48 @@
 .editLink {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   min-height: 44px;
   padding: 0 var(--space-2);
   color: var(--blue-600);
   font-size: 15px;
+  font-weight: 500;
+}
+
+.editLink:hover {
+  text-decoration: underline;
+}
+
+.editLink:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 桌面：标题/备注在左，时长与编辑靠右 */
+@media (min-width: 768px) {
+  .todayBody {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .todayInfo {
+    flex: 1;
+  }
+
+  .todayParts {
+    font-size: 20px;
+  }
+
+  .todayMeta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+
+  .todayMinutesValue {
+    font-size: 32px;
+  }
 }
 
 .doneBadge {
@@ -426,9 +534,10 @@
   color: var(--green-700);
   font-size: 13px;
   font-weight: 600;
+  flex-shrink: 0;
 }
 
-/* ---------- 最近训练 ---------- */
+/* ---------- 最近训练（方案 B 行结构：部位主标题 + 日期副行 + 右侧时长） ---------- */
 
 .recentList {
   display: flex;
@@ -441,49 +550,92 @@
 
 .recentRow {
   display: grid;
-  grid-template-columns: auto minmax(72px, auto) 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 56px;
-  padding: var(--space-2) 0;
+  padding: var(--space-2) var(--space-1);
+  margin: 0 calc(var(--space-1) * -1);
+  border-radius: 10px;
   text-align: left;
+  transition: background 120ms ease;
+}
+
+.recentRow:hover {
+  background: rgba(60, 60, 67, 0.04);
 }
 
 .recentIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.recentDate {
-  font-size: 13px;
-  color: var(--text-secondary);
-  white-space: nowrap;
+.recentTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.recentParts {
+.recentPart {
   font-size: 15px;
-  font-weight: 500;
-  min-width: 0;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.recentDate {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .recentMinutes {
-  font-size: 15px;
-  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   white-space: nowrap;
 }
 
-.recentMore {
-  font-size: 13px;
+.recentMinutesValue {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.recentMinutesUnit {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.recentChevron {
+  display: inline-flex;
   color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .recentRow {
+    padding: var(--space-3) var(--space-2);
+    margin: 0 calc(var(--space-2) * -1);
+  }
+
+  .recentIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .recentPart {
+    font-size: 16px;
+  }
+
+  .recentMinutesValue {
+    font-size: 16px;
+  }
 }
 
 /* ---------- 错误与过期横幅 ---------- */
@@ -551,7 +703,7 @@
 }
 
 .skChart {
-  height: 176px;
+  height: 150px;
   width: 100%;
 }
 

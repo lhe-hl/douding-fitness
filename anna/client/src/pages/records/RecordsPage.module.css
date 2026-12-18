@@ -5,12 +5,26 @@
 }
 
 .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-1) 0;
 }
 
 .title {
   font-size: 24px;
   font-weight: 700;
+}
+
+.headAction {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .headAction {
+    display: block;
+  }
 }
 
 .dateNav {

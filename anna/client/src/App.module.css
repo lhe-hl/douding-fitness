@@ -32,7 +32,7 @@
   cursor: pointer;
 }
 
-/* 桌面右上角快捷操作 */
+/* 桌面页头快捷操作（与问候同行） */
 .quickButton {
   display: inline-flex;
   align-items: center;
@@ -44,6 +44,7 @@
   color: #fff;
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
   transition: background 150ms ease;
 }
 
@@ -51,20 +52,56 @@
   background: #066335;
 }
 
-/* 手机独立圆形快捷操作 */
-.fab {
+.quickButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 手机底栏第三格圆形快捷操作（完全位于栏内，不遮挡正文） */
+.barQuick {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: var(--green-700);
   color: #fff;
-  box-shadow: 0 6px 18px rgba(8, 120, 62, 0.35);
   transition: background 150ms ease;
 }
 
-.fab:hover {
+.barQuick:hover {
   background: #066335;
+}
+
+.barQuick:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 今日入口确认失败横幅：读取失败不开空编辑器，明确告知用户 */
+.entryBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--red-100);
+}
+
+.entryBannerText {
+  color: var(--red-600);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.entryBannerClose {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--red-600);
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
 }

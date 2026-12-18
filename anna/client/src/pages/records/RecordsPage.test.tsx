@@ -68,7 +68,7 @@ describe('记录页', () => {
       gateway.getCalls[0]!.resolve(RECORD)
     })
     expect(screen.getByText('12月16日 星期三')).toBeTruthy()
-    expect(screen.getByText('背训练')).toBeTruthy()
+    expect(screen.getByText('背部训练')).toBeTruthy()
     expect(screen.getByText('50')).toBeTruthy()
     expect(screen.getByRole('button', { name: '编辑' })).toBeTruthy()
   })
@@ -114,7 +114,7 @@ describe('记录页', () => {
     await settle(() => {
       gateway.getCalls[1]!.resolve(RECORD)
     })
-    expect(screen.getByText('背训练')).toBeTruthy()
+    expect(screen.getByText('背部训练')).toBeTruthy()
   })
 
   it('refreshToken 变化后重取当日详情（保存后失效）', async () => {

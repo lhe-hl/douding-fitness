@@ -120,7 +120,7 @@ describe('保存语义（H06）', () => {
     await settle(() => {
       gateway.getCalls[0]!.resolve(gateway.saveCalls[0]!.input)
     })
-    expect(onSaved).toHaveBeenCalledWith(TODAY)
+    expect(onSaved).toHaveBeenCalledWith(TODAY, gateway.saveCalls[0]!.input)
     expect(onClose).not.toHaveBeenCalled() // 关闭由调用方负责
   })
 

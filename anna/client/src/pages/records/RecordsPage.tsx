@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { addDays, formatDateLabel, weekdayLabel, type WorkoutDay } from '@douding/shared'
 import { CalendarIcon, PencilIcon, PlusIcon, RetryIcon } from '../../components/Icons'
+import { partsTrainingTitle } from '../../components/parts'
 import { RequestGuard } from '../../services/request-guard'
 import { WorkoutService, WorkoutServiceError } from '../../services/workout.service'
 import styles from './RecordsPage.module.css'
@@ -14,6 +15,8 @@ export type RecordsPageProps = {
   onDateChange: (date: string) => void
   /** 打开当日编辑器（新增或编辑）。 */
   onEditDay: (date: string, initial: WorkoutDay | null) => void
+  /** 桌面端右上角快捷操作（≥1024px 显示，与页标题同行）。 */
+  headerAction?: ReactNode
 }
 
 type DayState =
@@ -25,7 +28,15 @@ type DayState =
  * 训练记录页（08 前的轻量形态）：按日查看与补记入口。
  * 日期控件切换历史日（未来不可达）；当日详情先展示，再由用户进入新增或编辑。
  */
-export function RecordsPage({ date, today, workout, refreshToken, onDateChange, onEditDay }: RecordsPageProps) {
+export function RecordsPage({
+  date,
+  today,
+  workout,
+  refreshToken,
+  onDateChange,
+  onEditDay,
+  headerAction,
+}: RecordsPageProps) {
   const [day, setDay] = useState<DayState>({ phase: 'loading' })
   // 读取失败后的页面内重试：同日期重取不能依赖父组件改 prop（同值不触发 effect）
   const [retryTick, setRetryTick] = useState(0)
@@ -62,6 +73,7 @@ export function RecordsPage({ date, today, workout, refreshToken, onDateChange, 
     <div className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.title}>训练记录</h1>
+        {headerAction != null && <div className={styles.headAction}>{headerAction}</div>}
       </header>
 
       <div className={styles.dateNav} role="group" aria-label="选择查看日期">
@@ -148,7 +160,7 @@ export function RecordsPage({ date, today, workout, refreshToken, onDateChange, 
 
         {day.phase === 'loaded' && day.day != null && (
           <div className={styles.dayBody}>
-            <p className={styles.dayParts}>{day.day.bodyParts.join('、')}训练</p>
+            <p className={styles.dayParts}>{partsTrainingTitle(day.day.bodyParts)}</p>
             <p className={styles.dayMinutes}>
               <span className={`${styles.dayMinutesValue} num`}>{day.day.durationMinutes}</span>
               <span className={styles.dayMinutesUnit}>分钟</span>

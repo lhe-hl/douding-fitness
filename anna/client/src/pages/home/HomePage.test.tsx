@@ -111,7 +111,7 @@ describe('H02 已加载首页', () => {
     renderHome(homeStateOf(DATA))
     expect(screen.getByText('3')).toBeTruthy() // 3 天
     expect(screen.getByText('125')).toBeTruthy() // 125 分钟
-    expect(screen.getByText('腿训练')).toBeTruthy()
+    expect(screen.getByText('腿部训练')).toBeTruthy()
     expect(screen.getByText('深蹲比上次轻松')).toBeTruthy()
     expect(screen.getByText('已完成')).toBeTruthy()
     // 窄屏 recent 3 条（12-16/12-14/12-12），其余不渲染

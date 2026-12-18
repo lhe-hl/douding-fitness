@@ -19,8 +19,8 @@ export type DayEditorProps = {
   initial: WorkoutDay | null
   workout: WorkoutService
   onClose: () => void
-  /** 保存并读回成功后回调（调用方刷新受影响数据后自行关闭或由本组件关闭）。 */
-  onSaved: (date: string) => void
+  /** 保存并读回成功后回调，携带读回记录（调用方据此更新最新可信数据并刷新汇总）。 */
+  onSaved: (date: string, record: WorkoutDay) => void
 }
 
 type EditorStatus =
@@ -111,7 +111,7 @@ export function DayEditor({ date, today, initial, workout, onClose, onSaved }: D
     try {
       const day = await workout.getDay(saved.date)
       if (day != null && day.date === saved.date) {
-        onSaved(saved.date)
+        onSaved(saved.date, day)
         return
       }
       setStatus({ phase: 'savedReadFailed', message: '已保存，暂时无法读取最新内容' })
@@ -153,7 +153,7 @@ export function DayEditor({ date, today, initial, workout, onClose, onSaved }: D
     try {
       const day = await workout.getDay(date)
       if (day != null && day.date === date) {
-        onSaved(date)
+        onSaved(date, day)
       } else {
         setStatus({ phase: 'savedReadFailed', message: '已保存，暂时无法读取最新内容' })
       }
