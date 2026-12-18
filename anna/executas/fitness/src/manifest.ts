@@ -1,4 +1,4 @@
-export const PLUGIN_VERSION = '0.1.0'
+export const PLUGIN_VERSION = '0.1.1'
 
 /** describe 应答清单。工具 ID 由宿主侧配置（executa.json / package.json）固定，清单内不再自声明 name。 */
 export const MANIFEST = {

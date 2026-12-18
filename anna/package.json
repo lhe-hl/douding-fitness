@@ -6,6 +6,7 @@
   "description": "豆丁健身 Anna 版工作区：React 前端 + Node.js Executa 工具 + 共享契约",
   "packageManager": "pnpm@10.33.1",
   "scripts": {
+    "build:agent": "pnpm run build && python executas/fitness/package-agent.py",
     "dev:web": "pnpm --dir client run dev",
     "dev:anna": "pnpm run build && pnpm exec anna-app dev --no-llm",
     "typecheck": "pnpm -r run typecheck",

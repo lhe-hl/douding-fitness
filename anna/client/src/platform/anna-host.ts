@@ -16,7 +16,13 @@ import { HostUnavailableError } from './types'
 const SDK_URL = '/static/anna-apps/_sdk/latest/index.js'
 
 /** 本项目固定工具 ID：与 manifest、executa.json、package.json 保持一致。 */
-export const FITNESS_TOOL_ID = 'tool-dev-douding-fitness-fitness'
+declare global {
+  interface Window {
+    __ANNA_TOOL_IDS__?: Record<string, string>
+  }
+}
+
+export const FITNESS_TOOL_ID = globalThis.window?.__ANNA_TOOL_IDS__?.fitness ?? 'tool-dev-douding-fitness-fitness'
 
 /**
  * 工具载荷形状：{ record: WorkoutDay | null }。
