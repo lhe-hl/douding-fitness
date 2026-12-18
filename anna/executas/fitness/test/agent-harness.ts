@@ -53,6 +53,22 @@ export class AgentHarness {
     omitExistsOnMiss: false,
     /** 覆盖 storage/get 的应答（返回原始 result 对象），用于注入畸形响应形状。 */
     getOverride: null as (() => unknown) | null,
+    /** storage/list 每页键数；小于键总数时产生多页。 */
+    listPageSize: 1000,
+    /** 列表重复返回每个键（模拟重复键）。 */
+    duplicateKeys: false,
+    /** 列表游标固定不变（模拟循环游标）。 */
+    loopCursor: false,
+    /** 带游标的后续列表页直接返回该错误（模拟后续页失败）。 */
+    failListNextPage: null as { code: number; message: string } | null,
+    /** 列表项中混入非键垃圾项（模拟畸形响应）。 */
+    malformedListItem: false,
+    /** 列表中额外出现的外来键（非 workouts/v1/ 日期键），应被工具忽略。 */
+    foreignKeys: [] as string[],
+    /** storage/get 应答延迟（用于测量工具端的读取并发上限）。 */
+    getDelayMs: 0,
+    /** storage/get 在途统计：current 当前在途、max 峰值。 */
+    getInFlight: { current: 0, max: 0 },
   }
 
   private static pluginFile: string | null = null
@@ -133,28 +149,41 @@ export class AgentHarness {
   /** 内存 APS 应答插件的 storage 反向请求。 */
   private answerReverse(frame: Frame): void {
     if (frame.method === 'storage/get') {
-      if (this.aps.getOverride != null) {
-        this.send({ jsonrpc: '2.0', id: frame.id, result: this.aps.getOverride() })
+      const respond = () => {
+        if (this.aps.getOverride != null) {
+          this.send({ jsonrpc: '2.0', id: frame.id, result: this.aps.getOverride() })
+          return
+        }
+        if (this.aps.forceError) {
+          this.send({ jsonrpc: '2.0', id: frame.id, error: this.aps.forceError })
+          return
+        }
+        const key = frame.params?.key as string
+        if (!this.aps.store.has(key)) {
+          this.send(
+            this.aps.omitExistsOnMiss
+              ? { jsonrpc: '2.0', id: frame.id, result: { value: null } }
+              : { jsonrpc: '2.0', id: frame.id, result: { value: null, exists: false, etag: null } },
+          )
+          return
+        }
+        this.send({
+          jsonrpc: '2.0',
+          id: frame.id,
+          result: { value: this.aps.store.get(key), exists: true, etag: `"${randomUUID()}"` },
+        })
+      }
+      if (this.aps.getDelayMs > 0) {
+        // 延迟应答用于测量插件端读取并发：统计在途峰值
+        this.aps.getInFlight.current += 1
+        this.aps.getInFlight.max = Math.max(this.aps.getInFlight.max, this.aps.getInFlight.current)
+        setTimeout(() => {
+          this.aps.getInFlight.current -= 1
+          respond()
+        }, this.aps.getDelayMs)
         return
       }
-      if (this.aps.forceError) {
-        this.send({ jsonrpc: '2.0', id: frame.id, error: this.aps.forceError })
-        return
-      }
-      const key = frame.params?.key as string
-      if (!this.aps.store.has(key)) {
-        this.send(
-          this.aps.omitExistsOnMiss
-            ? { jsonrpc: '2.0', id: frame.id, result: { value: null } }
-            : { jsonrpc: '2.0', id: frame.id, result: { value: null, exists: false, etag: null } },
-        )
-        return
-      }
-      this.send({
-        jsonrpc: '2.0',
-        id: frame.id,
-        result: { value: this.aps.store.get(key), exists: true, etag: `"${randomUUID()}"` },
-      })
+      respond()
       return
     }
     if (frame.method === 'storage/set') {
@@ -165,6 +194,29 @@ export class AgentHarness {
       this.aps.setCalls += 1
       this.aps.store.set(frame.params?.key as string, frame.params?.value)
       this.send({ jsonrpc: '2.0', id: frame.id, result: { etag: `"${randomUUID()}"`, size_bytes: 64 } })
+      return
+    }
+    if (frame.method === 'storage/list') {
+      const params = (frame.params ?? {}) as { cursor?: unknown }
+      const cursor = typeof params.cursor === 'string' ? params.cursor : null
+      if (cursor != null && this.aps.failListNextPage != null) {
+        this.send({ jsonrpc: '2.0', id: frame.id, error: this.aps.failListNextPage })
+        return
+      }
+      const keys = [...this.aps.store.keys(), ...this.aps.foreignKeys]
+      const expanded = this.aps.duplicateKeys ? keys.flatMap((key) => [key, key]) : keys
+      const startIndex = cursor != null ? Number(cursor) : 0
+      const page = Number.isFinite(startIndex) ? expanded.slice(startIndex, startIndex + this.aps.listPageSize) : []
+      const items = this.aps.malformedListItem
+        ? [...page.map((key) => ({ key })), 42]
+        : page.map((key) => ({ key }))
+      let nextCursor: string | null = null
+      if (this.aps.loopCursor) {
+        nextCursor = expanded.length > 0 ? 'stuck-cursor' : null
+      } else if (startIndex + page.length < expanded.length) {
+        nextCursor = String(startIndex + page.length)
+      }
+      this.send({ jsonrpc: '2.0', id: frame.id, result: { items, next_cursor: nextCursor } })
       return
     }
     this.send({ jsonrpc: '2.0', id: frame.id, error: { code: -32601, message: `harness 不支持的反向方法：${frame.method}` } })

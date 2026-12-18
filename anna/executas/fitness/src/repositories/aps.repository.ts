@@ -1,4 +1,4 @@
-import { parseSaveDayInput, type WorkoutDay } from '@douding/shared'
+import { isValidLocalDateString, parseSaveDayInput, type WorkoutDay } from '@douding/shared'
 import { logError } from '../protocol'
 import { ReverseRpcClient, ReverseRpcError } from '../reverse-rpc'
 
@@ -46,7 +46,7 @@ const FAILURE_MESSAGES: Record<StorageFailureCode, string> = {
   STORAGE_UNAVAILABLE: '存储读写失败',
 }
 
-function toStorageCallError(error: unknown, op: 'get' | 'set'): StorageCallError {
+function toStorageCallError(error: unknown, op: 'get' | 'set' | 'list'): StorageCallError {
   if (error instanceof ReverseRpcError) {
     // 脱敏诊断：宿主错误原文与 data 可能携带用户内容或令牌，不得写入日志；
     // 仅记录操作名与错误码，失败分类与用户提示由错误码映射得出
@@ -129,4 +129,100 @@ export class WorkoutStorage {
       throw new StorageCallError('STORAGE_UNAVAILABLE', '存储写入响应异常')
     }
   }
+
+  /**
+   * 列出全部训练日期（storage/list 前缀分页）。
+   * 消费后续游标直至结束；循环游标与超出安全页数均视为失败。
+   * 键不保证有序，也不假设包含记录正文——日期与正文由 getDays 补读。
+   * 匹配 workouts/v1/YYYY-MM-DD 的键收集日期；同桶其他键忽略（前向兼容）。
+   */
+  async listWorkoutDates(
+    invokeId: string | null,
+    onProgress?: (info: { pages: number; keys: number }) => void,
+  ): Promise<{ dates: Set<string>; pages: number; keys: number }> {
+    const dates = new Set<string>()
+    const seenCursors = new Set<string>()
+    let cursor: string | undefined
+    let pages = 0
+    let keys = 0
+    for (;;) {
+      if (pages >= MAX_LIST_PAGES) {
+        throw new StorageCallError('STORAGE_UNAVAILABLE', '存储键分页超出安全上限')
+      }
+      const params: Record<string, unknown> = {
+        scope: STORAGE_SCOPE,
+        prefix: KEY_PREFIX,
+        limit: LIST_PAGE_SIZE,
+      }
+      if (cursor != null) params.cursor = cursor
+      let raw: unknown
+      try {
+        raw = await this.rpc.request('storage/list', params, invokeId)
+      } catch (error) {
+        throw toStorageCallError(error, 'list')
+      }
+      pages += 1
+      if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { items?: unknown }).items)) {
+        throw new StorageCallError('STORAGE_UNAVAILABLE', '存储列表响应结构异常')
+      }
+      for (const item of (raw as { items: unknown[] }).items) {
+        const key = typeof item === 'string' ? item : typeof item === 'object' && item !== null ? (item as { key?: unknown }).key : undefined
+        if (typeof key !== 'string') {
+          throw new StorageCallError('STORAGE_UNAVAILABLE', '存储列表项缺少键名')
+        }
+        keys += 1
+        const date = workoutDateFromKey(key)
+        if (date != null) dates.add(date)
+      }
+      const next = (raw as { next_cursor?: unknown }).next_cursor
+      if (next == null || next === '') {
+        onProgress?.({ pages, keys })
+        return { dates, pages, keys }
+      }
+      if (typeof next !== 'string') {
+        throw new StorageCallError('STORAGE_UNAVAILABLE', '存储列表游标格式异常')
+      }
+      if (seenCursors.has(next)) {
+        throw new StorageCallError('STORAGE_UNAVAILABLE', '存储列表游标循环')
+      }
+      seenCursors.add(next)
+      cursor = next
+    }
+  }
+
+  /**
+   * 批量读取多日记录，限制并发（分批串行执行，批内并发）。
+   * 任一日读取失败或记录畸形则整体失败，禁止把部分结果当完整统计。
+   */
+  async getDays(
+    dates: Iterable<string>,
+    invokeId: string | null,
+  ): Promise<Map<string, WorkoutDay>> {
+    const list = [...dates]
+    const records = new Map<string, WorkoutDay>()
+    for (let start = 0; start < list.length; start += READ_CONCURRENCY) {
+      const batch = list.slice(start, start + READ_CONCURRENCY)
+      const days = await Promise.all(batch.map((date) => this.getDay(date, invokeId)))
+      batch.forEach((date, index) => {
+        const day = days[index]
+        if (day != null) records.set(date, day)
+      })
+    }
+    return records
+  }
+}
+
+const LIST_PAGE_SIZE = 200
+const MAX_LIST_PAGES = 100
+const READ_CONCURRENCY = 4
+const WORKOUT_KEY_PATTERN = /^workouts\/v1\/(\d{4}-\d{2}-\d{2})$/
+
+/** 从存储键解析训练日期；非训练键返回 null。 */
+function workoutDateFromKey(key: string): string | null {
+  const match = WORKOUT_KEY_PATTERN.exec(key)
+  if (match == null) return null
+  const date = match[1] ?? ''
+  return date.length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(date) && isValidLocalDateString(date)
+    ? date
+    : null
 }

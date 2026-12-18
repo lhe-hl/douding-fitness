@@ -30,5 +30,19 @@ export const MANIFEST = {
         { name: 'date', type: 'string', description: '本地日历日期 YYYY-MM-DD', required: true },
       ],
     },
+    {
+      name: 'getHome',
+      description:
+        '首页汇总：返回今日记录、本周（周一至今天）训练摘要与最近 5 个历史训练日摘要。',
+      timeout: 60,
+      parameters: [
+        {
+          name: 'today',
+          type: 'string',
+          description: '用户端本地今天 YYYY-MM-DD，用于计算周区间与历史范围',
+          required: true,
+        },
+      ],
+    },
   ],
 } as const
