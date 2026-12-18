@@ -43,6 +43,9 @@ export function VerifyPage({ platform }: { platform: PlatformContext }) {
   const today = useMemo(() => localTodayString(), [])
 
   const [date, setDate] = useState(today)
+  // 选中日期的同步镜像：保存流程用它判定"发起保存时的日期是否仍是当前选中日期"。
+  // 状态更新是异步的，闭包里的 date 无法反映切换或清空，必须用 ref 同步跟踪。
+  const dateRef = useRef(date)
   const [bodyParts, setBodyParts] = useState<string[]>([])
   const [durationText, setDurationText] = useState('30')
   const [notes, setNotes] = useState('')
@@ -83,21 +86,47 @@ export function VerifyPage({ platform }: { platform: PlatformContext }) {
     savingRef.current = true
     setSaving(true)
     setStatus({ phase: 'saving' })
+    const targetDate = date
     try {
       const saved = await service.saveDay({
-        date,
+        date: targetDate,
         bodyParts,
         durationMinutes: Number(durationText),
         notes: notes === '' ? null : notes,
       })
+      if (dateRef.current !== targetDate) {
+        // 目标日期已被切换或清空：旧保存对当前视图失效。
+        // 不再发起读回（避免抢占最新请求令牌、把别的日期写进结果区），状态只标注原日期。
+        setStatus({
+          phase: 'saved',
+          message: `已保存 ${saved.date} · ${saved.durationMinutes} 分钟（非当前查看日期）`,
+        })
+        return
+      }
       setStatus({ phase: 'saved', message: `已保存 ${saved.date} · ${saved.durationMinutes} 分钟` })
       // 保存成功后重新调用 getDay，以读回结果展示详情；读回失败不重复写入
-      await refreshResult(date)
+      await refreshResult(targetDate)
     } catch (error) {
-      if (error instanceof WorkoutServiceError) {
-        setStatus({ phase: 'error', kind: error.kind, message: error.message, retryable: error.retryable })
+      const serviceError =
+        error instanceof WorkoutServiceError
+          ? error
+          : new WorkoutServiceError('UNKNOWN', String(error), true)
+      if (dateRef.current !== targetDate) {
+        // 过期失败同样不触碰当前视图：标注原日期与"未完成"，
+        // 且不提示可重试（当前表单已属于另一个日期，直接重试会保存错日期）
+        setStatus({
+          phase: 'error',
+          kind: serviceError.kind,
+          message: `${targetDate} 的保存未完成：${serviceError.message}`,
+          retryable: false,
+        })
       } else {
-        setStatus({ phase: 'error', kind: 'UNKNOWN', message: String(error), retryable: true })
+        setStatus({
+          phase: 'error',
+          kind: serviceError.kind,
+          message: serviceError.message,
+          retryable: serviceError.retryable,
+        })
       }
     } finally {
       savingRef.current = false
@@ -146,7 +175,10 @@ export function VerifyPage({ platform }: { platform: PlatformContext }) {
             className={styles.input}
             value={date}
             max={today}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(event) => {
+              dateRef.current = event.target.value
+              setDate(event.target.value)
+            }}
           />
 
           <span className={styles.field} id="body-parts-label">

@@ -9,6 +9,7 @@ export default defineConfig({
       'shared/src/**/*.test.ts',
       'executas/fitness/test/**/*.test.ts',
       'client/src/**/*.test.ts',
+      'client/src/**/*.test.tsx',
     ],
     reporters: ['default'],
     passWithNoTests: false,
