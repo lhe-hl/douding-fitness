@@ -1,5 +1,6 @@
+import { localTodayString } from '@douding/shared'
 import { AnnaWorkoutGateway, FITNESS_TOOL_ID, connectAnnaRuntime } from './anna-host'
-import { MockWorkoutGateway } from './mock-host'
+import { MockWorkoutGateway, seedDemoData } from './mock-host'
 import { HostUnavailableError, type PlatformContext } from './types'
 
 let cached: Promise<PlatformContext> | null = null
@@ -18,6 +19,16 @@ export function createPlatform(): Promise<PlatformContext> {
 async function buildPlatform(): Promise<PlatformContext> {
   if (__DATA_MODE__ === 'mock') {
     const mockGateway = new MockWorkoutGateway()
+    const params = new URLSearchParams(window.location.search)
+    // ?seed=demo：显式开发入口，填充与设计参考一致的演示数据（仅模拟模式）
+    if (params.get('seed') === 'demo') {
+      seedDemoData(mockGateway, localTodayString())
+    }
+    // ?failure=save|get|home：显式开发入口，演示对应操作的失败与重试态（仅模拟模式）
+    const failure = params.get('failure')
+    if (failure === 'save' || failure === 'get' || failure === 'home') {
+      mockGateway.failureMode = failure
+    }
     return {
       gateway: mockGateway,
       sourceLabel: '本地模拟数据',

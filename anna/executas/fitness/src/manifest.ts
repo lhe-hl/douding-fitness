@@ -1,4 +1,4 @@
-export const PLUGIN_VERSION = '0.1.0'
+export const PLUGIN_VERSION = '0.1.1'
 
 /** describe 应答清单。工具 ID 由宿主侧配置（executa.json / package.json）固定，清单内不再自声明 name。 */
 export const MANIFEST = {
@@ -28,6 +28,20 @@ export const MANIFEST = {
       timeout: 30,
       parameters: [
         { name: 'date', type: 'string', description: '本地日历日期 YYYY-MM-DD', required: true },
+      ],
+    },
+    {
+      name: 'getHome',
+      description:
+        '首页汇总：返回今日记录、本周（周一至今天）训练摘要与最近 5 个历史训练日摘要。',
+      timeout: 60,
+      parameters: [
+        {
+          name: 'today',
+          type: 'string',
+          description: '用户端本地今天 YYYY-MM-DD，用于计算周区间与历史范围',
+          required: true,
+        },
       ],
     },
   ],

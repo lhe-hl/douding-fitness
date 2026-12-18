@@ -1,0 +1,39 @@
+/* 豆丁健身 · 设计 tokens（06 UI 设计规范）
+   方案 B：Apple Health 式信息层次——浅灰底 + 白色大圆角卡片 + 绿色主色。 */
+:root {
+  /* 颜色 */
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --border: rgba(60, 60, 67, 0.1);
+  --text: #101115;
+  --text-secondary: #60616c;
+  --text-tertiary: #9a9baa;
+  --green-700: #008339; /* 主按钮白字、选中文字 */
+  --green-500: #16be54; /* 柱形、图标 */
+  --green-100: #e0f6e8; /* 选中背景、徽章 */
+  --blue-600: #0066cc; /* 编辑与日历 */
+  --orange-500: #e78200; /* 历史图标 */
+  --red-600: #bc2935; /* 错误与删除 */
+  --red-100: #fdecea;
+  --chart-dash: #d4d5e0;
+
+  /* 圆角 */
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-bar: 6px;
+  --radius-pill: 999px;
+
+  /* 间距（4px 基础） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 布局 */
+  --content-max: 1120px;
+  --sidebar-width: clamp(190px, 16vw, 224px);
+  --bottomnav-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  --editor-panel-width: 440px;
+}

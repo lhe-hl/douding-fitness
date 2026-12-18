@@ -1,3 +1,5 @@
 export * from './contracts/workout'
+export * from './contracts/home'
 export * from './domain/date'
 export * from './domain/workout'
+export * from './domain/home'

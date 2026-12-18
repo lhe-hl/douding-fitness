@@ -44,7 +44,7 @@ describe('协议与注册', () => {
   it('describe 注册 saveDay 与 getDay 两个训练操作', async () => {
     const response = await harness.rpc('describe', {})
     const result = response.result as { tools: Array<{ name: string }> }
-    expect(result.tools.map((tool) => tool.name)).toEqual(['saveDay', 'getDay'])
+    expect(result.tools.map((tool) => tool.name)).toEqual(['saveDay', 'getDay', 'getHome'])
   })
 
   it('health 返回 ready', async () => {

@@ -1,9 +1,12 @@
 import {
   FITNESS_TOOL_OPERATIONS,
   localTodayString,
+  parseHomeResult,
   parseSaveDayInput,
   type GetDayInput,
   type GetDayResult,
+  type HomeInput,
+  type HomeResult,
   type WorkoutDay,
   type WorkoutGateway,
 } from '@douding/shared'
@@ -13,7 +16,13 @@ import { HostUnavailableError } from './types'
 const SDK_URL = '/static/anna-apps/_sdk/latest/index.js'
 
 /** 本项目固定工具 ID：与 manifest、executa.json、package.json 保持一致。 */
-export const FITNESS_TOOL_ID = 'tool-dev-douding-fitness-fitness'
+declare global {
+  interface Window {
+    __ANNA_TOOL_IDS__?: Record<string, string>
+  }
+}
+
+export const FITNESS_TOOL_ID = globalThis.window?.__ANNA_TOOL_IDS__?.fitness ?? 'tool-dev-douding-fitness-fitness'
 
 /**
  * 工具载荷形状：{ record: WorkoutDay | null }。
@@ -117,5 +126,15 @@ export class AnnaWorkoutGateway implements WorkoutGateway {
     // record 显式为 null 是唯一的"无记录"信号
     if (payload.record === null) return null
     return assertResponseRecord(payload.record, input.date)
+  }
+
+  async getHome(input: HomeInput): Promise<HomeResult> {
+    const payload = await this.invoke(FITNESS_TOOL_OPERATIONS.getHome, { today: input.today })
+    // 拒绝缺字段、重复日、越界日期与不一致的今日状态；显式空值才表示空状态
+    const parsed = parseHomeResult(payload, input.today)
+    if (!parsed.ok) {
+      throw new ToolInvokeError(`INVALID_RESPONSE ${parsed.error}`)
+    }
+    return parsed.value
   }
 }

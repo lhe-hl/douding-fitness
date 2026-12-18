@@ -1,6 +1,10 @@
 {
+  "slug": "douding-fitness",
+  "bundled_executas": {
+    "fitness": { "path": "executas/fitness" }
+  },
   "name": "豆丁健身",
   "tagline": "记录每一次训练",
-  "description": "豆丁健身 Anna 版：V0.1 健身记录验证页，支持按日保存与读取训练记录。",
+  "description": "按天记录训练部位、时长和备注，查看训练次数与历史记录。",
   "category": "productivity"
 }

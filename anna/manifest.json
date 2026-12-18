@@ -2,7 +2,8 @@
   "schema": 4,
   "required_executas": [
     {
-      "tool_id": "tool-dev-douding-fitness-fitness"
+      "tool_id": "bundled:fitness",
+      "min_version": "0.1.1"
     }
   ],
   "tags": ["fitness", "douding-fitness"],
@@ -12,6 +13,7 @@
     }
   },
   "ui": {
+    "form_factors": ["desktop", "mobile"],
     "bundle": {
       "format": "static-spa",
       "entry": "index.html",

@@ -1,0 +1,107 @@
+.fallback {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.fallbackTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fallbackText {
+  color: var(--text-secondary);
+  font-size: 15px;
+  max-width: 480px;
+}
+
+.fallbackButton {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--green-700);
+  background: var(--green-700);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 桌面页头快捷操作（与问候同行） */
+.quickButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--green-700);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 150ms ease;
+}
+
+.quickButton:hover {
+  background: #066335;
+}
+
+.quickButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 手机底栏第三格圆形快捷操作（完全位于栏内，不遮挡正文） */
+.barQuick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #00983d;
+  color: #fff;
+  transition: background 150ms ease;
+}
+
+.barQuick:hover {
+  background: #066335;
+}
+
+.barQuick:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 今日入口确认失败横幅：读取失败不开空编辑器，明确告知用户 */
+.entryBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--red-100);
+}
+
+.entryBannerText {
+  color: var(--red-600);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.entryBannerClose {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--red-600);
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}

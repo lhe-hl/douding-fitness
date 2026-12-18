@@ -1,5 +1,6 @@
 # 生成目录：可从源码与锁文件完整重建
 bundle/
+.anna/
 
 # 构建缓存
 .vite/
@@ -8,3 +9,6 @@ bundle/
 # 调试产物与本地环境
 fixtures/*.local.jsonl
 .env.local
+
+# Taste Skill 视觉检查工具缓存（本地输出，不入库）
+.taste-skill/

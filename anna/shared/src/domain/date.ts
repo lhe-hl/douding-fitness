@@ -24,3 +24,13 @@ export function localTodayString(now: Date = new Date()): string {
 export function isFutureDateString(date: string, today: string): boolean {
   return date > today
 }
+
+/** 本地日期平移 N 天（N 可为负），保持本地时区语义。 */
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number]
+  const shifted = new Date(year, month - 1, day + days)
+  const y = String(shifted.getFullYear()).padStart(4, '0')
+  const m = String(shifted.getMonth() + 1).padStart(2, '0')
+  const d = String(shifted.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}

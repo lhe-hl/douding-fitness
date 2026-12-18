@@ -4,12 +4,15 @@ import {
   parseSaveDayInput,
   type WorkoutDay,
 } from '@douding/shared'
+import type { HomeResult } from '@douding/shared'
 import { StorageCallError, WorkoutStorage } from '../repositories/aps.repository'
 import { RpcProtocolError } from '../protocol'
+import { handleGetHome } from './home.service'
 
 /** 可恢复的业务结果：按协议以 result.success 表达，不使用 JSON-RPC 错误帧。 */
 export type ToolResult =
   | { success: true; data: { record: WorkoutDay | null } }
+  | { success: true; data: HomeResult }
   | { success: false; error: string }
 
 function failure(code: string, message: string): string {
@@ -59,6 +62,8 @@ export async function handleInvoke(
         throw error
       }
     }
+    case FITNESS_TOOL_OPERATIONS.getHome:
+      return handleGetHome(request.args, storage, request.invokeId)
     default:
       // 程序员错误：未知工具按协议返回 -32601
       throw new RpcProtocolError(-32601, `unknown tool: ${request.tool}`)
