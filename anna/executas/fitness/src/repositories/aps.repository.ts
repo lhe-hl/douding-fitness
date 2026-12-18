@@ -48,8 +48,9 @@ const FAILURE_MESSAGES: Record<StorageFailureCode, string> = {
 
 function toStorageCallError(error: unknown, op: 'get' | 'set'): StorageCallError {
   if (error instanceof ReverseRpcError) {
-    // 诊断信息写标准错误：仅记录错误码与消息，不含令牌等敏感内容
-    logError(`storage rpc failed: code=${error.code} message=${error.message} data=${JSON.stringify(error.data ?? null)}`)
+    // 脱敏诊断：宿主错误原文与 data 可能携带用户内容或令牌，不得写入日志；
+    // 仅记录操作名与错误码，失败分类与用户提示由错误码映射得出
+    logError(`storage rpc failed: op=${op} code=${error.code}`)
     const numeric = Number(error.code)
     const mapped = Number.isInteger(numeric) ? STORAGE_ERROR_MAP[numeric] : undefined
     const code =

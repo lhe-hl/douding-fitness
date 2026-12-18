@@ -290,6 +290,28 @@ describe('T04 回归：异常存储响应不得判为无记录', () => {
   })
 })
 
+describe('回归：存储错误日志脱敏', () => {
+  it('标准错误仅记录操作名与错误码，不输出宿主错误原文与数据', async () => {
+    // 注入含虚构令牌与私人备注的错误，验证日志不落原文
+    harness.aps.forceError = {
+      code: -32029,
+      message: 'upstream failed, token=sk-fake-TOKEN-9f8e7d, notes=用户私人备注ABC',
+    }
+    const response = await harness.invoke('saveDay', {
+      date: '2026-12-17', bodyParts: ['胸'], durationMinutes: 30, notes: null,
+    })
+    expect(response.result).toMatchObject({ success: false })
+
+    const stderr = harness.stderr()
+    // 日志保留了可诊断的最小信息
+    expect(stderr).toContain('storage rpc failed: op=set code=-32029')
+    // 宿主错误原文与敏感内容不得出现在标准错误
+    expect(stderr).not.toContain('sk-fake-TOKEN-9f8e7d')
+    expect(stderr).not.toContain('用户私人备注ABC')
+    expect(stderr).not.toContain('upstream failed')
+  })
+})
+
 describe('进程生命周期', () => {
   it('stdin 关闭后进程以 0 退出（长驻进程契约）', async () => {
     const code = await harness.close()

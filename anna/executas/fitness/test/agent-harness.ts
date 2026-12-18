@@ -33,7 +33,12 @@ export class AgentHarness {
   private proc!: ChildProcess
   private queue: Frame[] = []
   private resolvers: Array<(frame: Frame) => void> = []
-  private stderrText = ''
+  private stderrChunks = ''
+
+  /** 插件进程的标准错误输出（用于日志脱敏断言）。 */
+  stderr(): string {
+    return this.stderrChunks
+  }
   private exited: Promise<number | null> | null = null
 
   /** 插件发出的全部反向 RPC 请求帧（含 scope/key/invoke_id，供断言）。 */
@@ -87,7 +92,7 @@ export class AgentHarness {
     if (!pluginFile) throw new Error('先调用 AgentHarness.buildPlugin()')
     this.proc = spawn(process.execPath, [pluginFile], { stdio: ['pipe', 'pipe', 'pipe'] })
     this.proc.stderr?.on('data', (chunk: Buffer) => {
-      this.stderrText += chunk.toString('utf8')
+      this.stderrChunks += chunk.toString('utf8')
     })
     createInterface({ input: this.proc.stdout! }).on('line', (line) => this.onLine(line))
     this.exited = new Promise((resolve) => {
@@ -111,7 +116,7 @@ export class AgentHarness {
       const timer = setTimeout(() => {
         const index = this.resolvers.indexOf(resolveFrame)
         if (index >= 0) this.resolvers.splice(index, 1)
-        reject(new Error(`等待插件帧超时（stderr 尾部：${this.stderrText.slice(-200)}）`))
+        reject(new Error(`等待插件帧超时（stderr 尾部：${this.stderrChunks.slice(-200)}）`))
       }, FRAME_TIMEOUT_MS)
       const resolveFrame = (frame: Frame) => {
         clearTimeout(timer)
