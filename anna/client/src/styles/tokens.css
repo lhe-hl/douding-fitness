@@ -5,11 +5,11 @@
   --bg: #f2f2f7;
   --surface: #ffffff;
   --border: rgba(60, 60, 67, 0.1);
-  --text: #17171c;
+  --text: #101115;
   --text-secondary: #60616c;
   --text-tertiary: #9a9baa;
-  --green-700: #08783e; /* 主按钮白字、选中文字 */
-  --green-500: #18b957; /* 柱形、图标 */
+  --green-700: #008339; /* 主按钮白字、选中文字 */
+  --green-500: #16be54; /* 柱形、图标 */
   --green-100: #e0f6e8; /* 选中背景、徽章 */
   --blue-600: #0066cc; /* 编辑与日历 */
   --orange-500: #e78200; /* 历史图标 */
@@ -33,7 +33,7 @@
 
   /* 布局 */
   --content-max: 1120px;
-  --sidebar-width: 224px;
-  --bottomnav-height: 60px;
+  --sidebar-width: clamp(190px, 16vw, 224px);
+  --bottomnav-height: calc(64px + env(safe-area-inset-bottom, 0px));
   --editor-panel-width: 440px;
 }

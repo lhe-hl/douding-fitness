@@ -42,7 +42,7 @@
   border-radius: var(--radius-control);
   background: var(--green-700);
   color: #fff;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   white-space: nowrap;
   transition: background 150ms ease;
@@ -62,10 +62,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: var(--green-700);
+  background: #00983d;
   color: #fff;
   transition: background 150ms ease;
 }

@@ -80,6 +80,16 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+it('手机底栏按首页、健身、今日快捷操作排列', async () => {
+  useTestGateway(new MockWorkoutGateway())
+  render(<App />)
+  await screen.findByRole('region', { name: '今日训练' })
+  const nav = screen.getByRole('button', { name: '健身' }).closest('nav')!
+  const buttons = within(nav).getAllByRole('button')
+  expect(buttons.map(button => button.getAttribute('aria-label') ?? button.textContent))
+    .toEqual(['首页', '健身', '记录训练'])
+})
+
 describe('H06 今日编辑入口（App 集成）', () => {
   it('保存读回成功但汇总刷新失败后，两个入口都回填最新值而非旧快照', async () => {
     const gateway = new MockWorkoutGateway()

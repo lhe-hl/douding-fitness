@@ -147,8 +147,7 @@ function WeekCard({
           onClick={() => onOpenRecords()}
           aria-label="查看本周训练记录"
         >
-          查看记录
-          <ChevronRightIcon size={16} />
+          <ChevronRightIcon size={22} />
         </button>
       </div>
 
@@ -173,7 +172,7 @@ function WeekCard({
       >
         {slots.map((slot) => {
           const minutes = slot.summary?.durationMinutes ?? 0
-          const heightPct = slot.summary ? Math.max(6, (minutes / weekMax) * 100) : 0
+          const heightPct = slot.summary ? (minutes / weekMax) * 100 : 0
           const label = slot.summary
             ? `${formatDateLabel(slot.date, today)} ${weekdayLabel(slot.date)}，${slot.summary.bodyParts.join('、')} ${minutes} 分钟`
             : slot.isFuture
@@ -189,15 +188,11 @@ function WeekCard({
               aria-label={`${label}${slot.isFuture ? '' : '，查看详情'}`}
               onClick={() => onOpenRecords(slot.date)}
             >
-              <span
-                className={`${styles.barValue} num ${slot.summary ? '' : styles.barValueHidden}`}
-                aria-hidden="true"
-              >
-                {slot.summary ? minutes : '0'}
-              </span>
               <span className={styles.barTrack} aria-hidden="true">
                 {slot.summary ? (
-                  <span className={styles.bar} />
+                  <span className={styles.bar}>
+                    <span className={`${styles.barValue} num`}>{minutes}</span>
+                  </span>
                 ) : (
                   <span
                     className={`${styles.barDash} ${slot.isToday ? styles.barDashToday : ''}`}
@@ -277,7 +272,7 @@ function TodayCard({
           </button>
         </div>
       ) : (
-        <div className={styles.todayBody}>
+        <div className={styles.todayBody} data-multi={todayRecord.bodyParts.length > 1}>
           <div className={styles.todayInfo}>
             <p className={styles.todayParts}>{partsTrainingTitle(todayRecord.bodyParts)}</p>
             {todayRecord.notes != null && (
@@ -335,12 +330,11 @@ function RecentCard({
           onClick={() => onOpenRecords()}
           aria-label="查看训练记录"
         >
-          查看记录
-          <ChevronRightIcon size={16} />
+          <ChevronRightIcon size={22} />
         </button>
       </div>
 
-      <ul className={styles.recentList}>
+      <ul className={styles.recentList} data-full={visible.length === 5}>
         {visible.map((item) => {
           const style = partStyle(item.bodyParts[0] ?? '')
           const fullNames = item.bodyParts.map(partFullName).join('、')
@@ -359,7 +353,7 @@ function RecentCard({
                   style={{ background: style.bg, color: style.fg }}
                   aria-hidden="true"
                 >
-                  <Icon size={22} />
+                  <Icon size={28} />
                 </span>
                 <span className={styles.recentTitles}>
                   <span className={styles.recentPart}>{fullNames}</span>

@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { DumbbellIcon, HomeIcon } from '../components/Icons'
+import { BeanMark, DumbbellIcon, HomeIcon } from '../components/Icons'
 import styles from './AppLayout.module.css'
 
 export type NavView = 'home' | 'records'
@@ -16,7 +16,7 @@ type AppLayoutProps = {
 
 /**
  * 双端应用框架：≥1024px 左侧导航（页面头部自行承载桌面快捷操作）；
- * <1024px 底部导航三格——「首页 / 圆形快捷操作 / 健身」，快捷操作在栏内，
+ * <1024px 底部导航三格——「首页 / 健身 / 圆形快捷操作」，快捷操作在栏内，
  * 不悬浮遮挡正文。导航选中态跟随当前页面；正文末项滚动到底栏上方（安全区留白）。
  */
 export function AppLayout({ view, onNavigate, quickAction, scrollRef, children }: AppLayoutProps) {
@@ -30,7 +30,7 @@ export function AppLayout({ view, onNavigate, quickAction, scrollRef, children }
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <span className={styles.brandMark}>
-            <DumbbellIcon size={20} />
+            <BeanMark />
           </span>
           <span className={styles.brandName}>豆丁健身</span>
         </div>
@@ -68,11 +68,6 @@ export function AppLayout({ view, onNavigate, quickAction, scrollRef, children }
           {navItems[0]!.icon}
           <span>首页</span>
         </button>
-        {quickAction != null ? (
-          <div className={styles.barSlot}>{quickAction}</div>
-        ) : (
-          <span className={styles.bottomGhost} aria-hidden="true" />
-        )}
         <button
           type="button"
           className={`${styles.bottomItem} ${view === 'records' ? styles.bottomItemActive : ''}`}
@@ -82,6 +77,11 @@ export function AppLayout({ view, onNavigate, quickAction, scrollRef, children }
           {navItems[1]!.icon}
           <span>健身</span>
         </button>
+        {quickAction != null ? (
+          <div className={styles.barSlot}>{quickAction}</div>
+        ) : (
+          <span className={styles.bottomGhost} aria-hidden="true" />
+        )}
       </nav>
     </div>
   )

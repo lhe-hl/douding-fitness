@@ -22,6 +22,15 @@ function base({ size = 24, ...props }: IconProps) {
   }
 }
 
+export function BeanMark() {
+  return (
+    <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">
+      <path fill="#23c65d" d="M19 16C12 7 1 11 1 20c0 7 7 11 15 10-5-6-4-11 3-14Z" />
+      <path fill="#00ae48" d="M15 21c3-4 6-4 8-9 3-7 13-6 15 2 3 10-7 19-17 17-6-1-9-6-6-10Z" />
+    </svg>
+  )
+}
+
 export function HomeIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -33,7 +42,7 @@ export function HomeIcon(props: IconProps) {
 export function DumbbellIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M2.5 9.5v5M5.5 7v10M21.5 9.5v5M18.5 7v10M5.5 12h13" />
+      <path d="M2 10v4M5.5 6v12M18.5 6v12M22 10v4M6 12h12" />
     </svg>
   )
 }
@@ -116,40 +125,30 @@ export function SproutIcon(props: IconProps) {
 
 /* ---------- 训练部位专属图标（最近训练列表，一部位一图形，不再共用哑铃） ---------- */
 
-/** 胸：卧推杠铃（横杆 + 两侧配重片） */
+/** 胸部与背部轮廓 */
 export function ChestIcon(props: IconProps) {
   return (
-    <svg {...base(props)}>
-      <path d="M3.5 12h17" />
-      <path d="M6 8.5v7" />
-      <path d="M18 8.5v7" />
-      <path d="M8.5 6.5v11" />
-      <path d="M15.5 6.5v11" />
+    <svg {...base(props)} strokeWidth="1.45">
+      <path d="M9 2v2c0 2-6 1-6 6v3m12-11v2c0 2 6 1 6 6v3M6 10v3l1 4v5m11-12v3l-1 4v5M6 13q3 2 6 0 3 2 6 0M12 9v4" />
     </svg>
   )
 }
 
-/** 背：引体向上（单杠 + 悬垂身体） */
 export function BackIcon(props: IconProps) {
   return (
-    <svg {...base(props)}>
-      <path d="M4 4.5h16" />
-      <path d="M8.5 4.5v5.5" />
-      <path d="M15.5 4.5v5.5" />
-      <path d="M8.5 10v2c0 3.6 1.5 5.8 3.5 5.8s3.5-2.2 3.5-5.8v-2" />
+    <svg {...base(props)} strokeWidth="1.45">
+      <circle cx="12" cy="6" r="3" />
+      <path d="m7 4-2-1-4 6 5 3 2 4v5M17 4l2-1 4 6-5 3-2 4v5M5 8q7 6 14 0M12 11v5" />
     </svg>
   )
 }
 
-/** 肩：侧平举（身体 + 两侧平举手与哑铃） */
+/** 肩部轮廓 */
 export function ShoulderIcon(props: IconProps) {
   return (
-    <svg {...base(props)}>
-      <circle cx="12" cy="5.6" r="2.1" />
-      <path d="M9.9 8.4H4.3M14.1 8.4h5.6" />
-      <path d="M3.9 6.9v3M20.1 6.9v3" />
-      <path d="M12 7.9v5.6" />
-      <path d="M12 13.5 9.8 19M12 13.5l2.2 5.5" />
+    <svg {...base(props)} strokeWidth="1.6">
+      <circle cx="12" cy="6" r="3.5" />
+      <path d="M2.5 18v-2c0-4 4-4.5 6-4.5h7c2 0 6 .5 6 4.5v2M6 16v5m12-5v5" />
     </svg>
   )
 }
@@ -158,9 +157,9 @@ export function ShoulderIcon(props: IconProps) {
 export function ArmIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M8 16 14.5 9.5" />
-      <path d="M12.2 11.8 16.8 7.2" />
-      <path d="M5.7 18.3 10.3 13.7" />
+      <path d="M6 18 18 6M4 12l8 8M12 4l8 8" />
+      <path d="M2 15l7 7" />
+      <path d="M15 2l7 7" />
     </svg>
   )
 }
@@ -190,12 +189,12 @@ export function LegIcon(props: IconProps) {
   )
 }
 
-/** 有氧：心率（心脏 + 脉搏线） */
+/** 有氧：跑步 */
 export function CardioIcon(props: IconProps) {
   return (
-    <svg {...base(props)}>
-      <path d="M12 19.8c-4.8-3.3-8.2-6.6-8.2-10 0-3 2.2-5 4.6-5 1.5 0 2.7.8 3.6 2.2.9-1.4 2.1-2.2 3.6-2.2 2.4 0 4.6 2 4.6 5 0 3.4-3.4 6.7-8.2 10Z" />
-      <path d="M8 12h2.2l1.3-2.2 1.8 4.4 1.3-2.2H16" />
+    <svg {...base(props)} strokeWidth="2.2">
+      <circle cx="15" cy="4" r="2" fill="currentColor" stroke="none" />
+      <path d="m5 10 3-3 5 1-3 6 5 2 2 5M13 8l3 4 4-1M9 16l-2 3H3" />
     </svg>
   )
 }
