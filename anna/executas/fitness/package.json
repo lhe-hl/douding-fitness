@@ -1,0 +1,24 @@
+{
+  "name": "tool-dev-douding-fitness-fitness",
+  "version": "0.1.0",
+  "description": "豆丁健身训练记录 Executa（Node.js）",
+  "type": "module",
+  "bin": {
+    "tool-dev-douding-fitness-fitness": "./dist/plugin.mjs"
+  },
+  "executa": {
+    "tool_id": "tool-dev-douding-fitness-fitness"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.mjs"
+  },
+  "dependencies": {
+    "@douding/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.9",
+    "esbuild": "^0.25.5",
+    "typescript": "^5.9.2"
+  }
+}
