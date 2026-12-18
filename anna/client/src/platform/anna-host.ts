@@ -1,9 +1,12 @@
 import {
   FITNESS_TOOL_OPERATIONS,
   localTodayString,
+  parseHomeResult,
   parseSaveDayInput,
   type GetDayInput,
   type GetDayResult,
+  type HomeInput,
+  type HomeResult,
   type WorkoutDay,
   type WorkoutGateway,
 } from '@douding/shared'
@@ -117,5 +120,15 @@ export class AnnaWorkoutGateway implements WorkoutGateway {
     // record 显式为 null 是唯一的"无记录"信号
     if (payload.record === null) return null
     return assertResponseRecord(payload.record, input.date)
+  }
+
+  async getHome(input: HomeInput): Promise<HomeResult> {
+    const payload = await this.invoke(FITNESS_TOOL_OPERATIONS.getHome, { today: input.today })
+    // 拒绝缺字段、重复日、越界日期与不一致的今日状态；显式空值才表示空状态
+    const parsed = parseHomeResult(payload, input.today)
+    if (!parsed.ok) {
+      throw new ToolInvokeError(`INVALID_RESPONSE ${parsed.error}`)
+    }
+    return parsed.value
   }
 }

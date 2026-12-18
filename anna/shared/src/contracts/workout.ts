@@ -1,3 +1,5 @@
+import type { HomeInput, HomeResult } from './home'
+
 /** 单日训练记录。date 为用户本地日历日（YYYY-MM-DD），禁止用 UTC 截断替代本地日期。 */
 export type WorkoutDay = {
   date: string
@@ -17,6 +19,8 @@ export type GetDayResult = WorkoutDay | null
 export interface WorkoutGateway {
   saveDay(input: SaveDayInput): Promise<WorkoutDay>
   getDay(input: GetDayInput): Promise<GetDayResult>
+  /** 首页汇总查询：一次调用返回今日、本周与最近训练。 */
+  getHome(input: HomeInput): Promise<HomeResult>
 }
 
 /** 工具内的操作名（区别于工具 ID）。 */

@@ -1,8 +1,10 @@
 import {
+  isValidHomeInput,
   localTodayString,
   parseGetDayInput,
   parseSaveDayInput,
   type GetDayResult,
+  type HomeResult as GetHomeResult,
   type WorkoutDay,
   type WorkoutGateway,
 } from '@douding/shared'
@@ -102,6 +104,18 @@ export class WorkoutService {
     }
     try {
       return await this.gateway.getDay({ date })
+    } catch (error) {
+      throw toServiceError(error)
+    }
+  }
+
+  /** 首页汇总：today 为用户本地今天；失败沿用统一分类。 */
+  async getHome(today: string): Promise<GetHomeResult> {
+    if (!isValidHomeInput({ today })) {
+      throw new WorkoutServiceError('INPUT', 'today 必须为真实存在的本地日历日（YYYY-MM-DD）', false)
+    }
+    try {
+      return await this.gateway.getHome({ today })
     } catch (error) {
       throw toServiceError(error)
     }

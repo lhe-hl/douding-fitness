@@ -8,6 +8,7 @@ function createFakeGateway(overrides: Partial<Record<'saveDay' | 'getDay', unkno
     getDay:
       overrides.getDay as WorkoutGateway['getDay'] ??
       vi.fn(async (_input: GetDayInput) => null),
+    getHome: vi.fn(async () => ({ today: null, week: [], recent: [] })),
   }
   return {
     gateway,
