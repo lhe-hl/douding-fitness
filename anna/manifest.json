@@ -1,0 +1,37 @@
+{
+  "schema": 4,
+  "required_executas": [
+    {
+      "tool_id": "tool-dev-douding-fitness-fitness"
+    }
+  ],
+  "tags": ["fitness", "douding-fitness"],
+  "storage": {
+    "scopes": {
+      "tool": "rw"
+    }
+  },
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "豆丁健身",
+        "default": true,
+        "default_size": { "w": 480, "h": 720 },
+        "min_size": { "w": 320, "h": 240 }
+      }
+    ],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}
