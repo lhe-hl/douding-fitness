@@ -46,7 +46,7 @@ const FAILURE_MESSAGES: Record<StorageFailureCode, string> = {
   STORAGE_UNAVAILABLE: '存储读写失败',
 }
 
-function toStorageCallError(error: unknown): StorageCallError {
+function toStorageCallError(error: unknown, op: 'get' | 'set'): StorageCallError {
   if (error instanceof ReverseRpcError) {
     // 诊断信息写标准错误：仅记录错误码与消息，不含令牌等敏感内容
     logError(`storage rpc failed: code=${error.code} message=${error.message} data=${JSON.stringify(error.data ?? null)}`)
@@ -72,7 +72,11 @@ function assertStoredDay(value: unknown, date: string): WorkoutDay {
 export class WorkoutStorage {
   constructor(private readonly rpc: ReverseRpcClient) {}
 
-  /** 读取单日记录。仅当宿主确认键不存在（exists:false 或 -32022）时视为无记录。 */
+  /**
+   * 读取单日记录。仅接受明确的未命中信号：exists:false、-32022、
+   * 或本地内存后端旧形状的显式 value:null。
+   * value/exists 字段缺失、exists 为畸形值一律报结构异常，禁止当作无记录。
+   */
   async getDay(date: string, invokeId: string | null): Promise<WorkoutDay | null> {
     let raw: unknown
     try {
@@ -82,18 +86,27 @@ export class WorkoutStorage {
         // NOT_FOUND：宿主确认键不存在
         return null
       }
-      throw toStorageCallError(error)
+      throw toStorageCallError(error, 'get')
     }
     if (typeof raw !== 'object' || raw === null) {
       throw new StorageCallError('STORAGE_UNAVAILABLE', '存储响应结构异常')
     }
     const result = raw as { value?: unknown; exists?: unknown }
+    const hasValue = 'value' in result
     if (result.exists === false) return null
-    if (result.exists === true) return assertStoredDay(result.value, date)
+    if (result.exists === true) {
+      if (!hasValue) {
+        throw new StorageCallError('STORAGE_UNAVAILABLE', '存储响应结构异常')
+      }
+      return assertStoredDay(result.value, date)
+    }
     if (result.exists == null) {
-      // 兼容本地内存后端：miss 时仅返回 {value: null}，不带 exists 字段。
-      // 本工具存储的值恒为 WorkoutDay 对象，value 为 null 只能来自键不存在。
-      if (result.value == null) return null
+      // 本地内存后端旧形状不带 exists：未命中为 {value: null}，有值为 {value: ...}。
+      // value 字段缺失属于畸形响应，禁止当作无记录。
+      if (result.value === null) return null
+      if (!hasValue) {
+        throw new StorageCallError('STORAGE_UNAVAILABLE', '存储响应结构异常')
+      }
       return assertStoredDay(result.value, date)
     }
     throw new StorageCallError('STORAGE_UNAVAILABLE', '存储响应结构异常')
@@ -109,7 +122,7 @@ export class WorkoutStorage {
         invokeId,
       )
     } catch (error) {
-      throw toStorageCallError(error)
+      throw toStorageCallError(error, 'set')
     }
     if (typeof raw !== 'object' || raw === null) {
       throw new StorageCallError('STORAGE_UNAVAILABLE', '存储写入响应异常')

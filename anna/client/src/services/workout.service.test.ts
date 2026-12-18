@@ -71,6 +71,8 @@ describe('WorkoutService 失败分类（T04）', () => {
     ['STORAGE_NOT_GRANTED 存储访问被拒绝（工具未安装或未启用）', 'PERMISSION', false],
     ['STORAGE_UPSTREAM 存储服务暂时不可用，请稍后重试', 'STORAGE', true],
     ['STORAGE_TIMEOUT 存储访问超时，请重试', 'STORAGE', true],
+    ['INVALID_RESPONSE 工具应答缺少 record 字段', 'UNKNOWN', true],
+    ['INVALID_RESPONSE 工具应答记录结构或日期异常', 'UNKNOWN', true],
   ])('工具错误前缀「%s」→ %s', async (message, kind, retryable) => {
     const fake = createFakeGateway({
       saveDay: vi.fn(async () => {

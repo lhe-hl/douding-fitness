@@ -46,6 +46,8 @@ export class AgentHarness {
     forceError: null as { code: number; message: string } | null,
     /** 模拟本地内存后端的旧形状：miss 时仅返回 {value: null}，不带 exists 字段。 */
     omitExistsOnMiss: false,
+    /** 覆盖 storage/get 的应答（返回原始 result 对象），用于注入畸形响应形状。 */
+    getOverride: null as (() => unknown) | null,
   }
 
   private static pluginFile: string | null = null
@@ -126,6 +128,10 @@ export class AgentHarness {
   /** 内存 APS 应答插件的 storage 反向请求。 */
   private answerReverse(frame: Frame): void {
     if (frame.method === 'storage/get') {
+      if (this.aps.getOverride != null) {
+        this.send({ jsonrpc: '2.0', id: frame.id, result: this.aps.getOverride() })
+        return
+      }
       if (this.aps.forceError) {
         this.send({ jsonrpc: '2.0', id: frame.id, error: this.aps.forceError })
         return

@@ -29,6 +29,7 @@ const TOOL_ERROR_PREFIXES: Array<{ prefix: string; kind: FailureKind; retryable:
   { prefix: 'STORAGE_UPSTREAM', kind: 'STORAGE', retryable: true },
   { prefix: 'STORAGE_TIMEOUT', kind: 'STORAGE', retryable: true },
   { prefix: 'STORAGE_UNAVAILABLE', kind: 'STORAGE', retryable: true },
+  { prefix: 'INVALID_RESPONSE', kind: 'UNKNOWN', retryable: true },
   { prefix: 'INVALID_DATE', kind: 'INPUT', retryable: false },
   { prefix: 'FUTURE_DATE', kind: 'INPUT', retryable: false },
   { prefix: 'EMPTY_BODY_PARTS', kind: 'INPUT', retryable: false },

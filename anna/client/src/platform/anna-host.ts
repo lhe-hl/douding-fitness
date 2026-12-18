@@ -1,6 +1,7 @@
 import {
   FITNESS_TOOL_OPERATIONS,
   localTodayString,
+  parseSaveDayInput,
   type GetDayInput,
   type GetDayResult,
   type WorkoutDay,
@@ -22,7 +23,7 @@ export const FITNESS_TOOL_ID = 'tool-dev-douding-fitness-fitness'
  */
 type ToolPayload = { record?: WorkoutDay | null }
 
-type AnnaRuntime = {
+export type AnnaRuntime = {
   tools: {
     invoke(args: {
       tool_id: string
@@ -30,6 +31,14 @@ type AnnaRuntime = {
       args: unknown
       timeoutMs?: number
     }): Promise<ToolPayload>
+  }
+}
+
+/** 工具应答结构异常（缺字段、畸形对象、日期不匹配）。服务层映射为可重试错误，禁止当作无记录。 */
+export class ToolInvokeError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ToolInvokeError'
   }
 }
 
@@ -54,6 +63,15 @@ export async function connectAnnaRuntime(): Promise<AnnaRuntime> {
   return sdk.AnnaAppRuntime.connect()
 }
 
+/** 校验应答中的非 null 记录：结构残缺或日期不匹配一律抛错。 */
+function assertResponseRecord(record: unknown, expectedDate: string): WorkoutDay {
+  const parsed = parseSaveDayInput(record)
+  if (!parsed.ok || parsed.value.date !== expectedDate) {
+    throw new ToolInvokeError('INVALID_RESPONSE 工具应答记录结构或日期异常')
+  }
+  return parsed.value
+}
+
 /**
  * 适配层：把 WorkoutGateway 契约映射到 Anna tools.invoke 协议。
  * 不传用户 ID——授权一律来自宿主令牌；工具端按 APS tool 作用域隔离用户数据。
@@ -72,7 +90,7 @@ export class AnnaWorkoutGateway implements WorkoutGateway {
       timeoutMs: 30_000,
     })
     if (payload == null || typeof payload !== 'object') {
-      throw new Error('工具返回结构异常')
+      throw new ToolInvokeError('INVALID_RESPONSE 工具返回结构异常')
     }
     return payload
   }
@@ -84,13 +102,20 @@ export class AnnaWorkoutGateway implements WorkoutGateway {
       today: localTodayString(),
     })
     if (payload.record == null) {
-      throw new Error('保存应答缺少记录')
+      // 保存应答必须带回记录；缺失或为 null 均属结构异常
+      throw new ToolInvokeError('INVALID_RESPONSE 保存应答缺少记录')
     }
-    return payload.record
+    return assertResponseRecord(payload.record, input.date)
   }
 
   async getDay(input: GetDayInput): Promise<GetDayResult> {
     const payload = await this.invoke(FITNESS_TOOL_OPERATIONS.getDay, { date: input.date })
-    return payload.record ?? null
+    if (!('record' in payload) || payload.record === undefined) {
+      // 缺 record 字段（如宿主把非 dict 载荷替换为空对象）：异常，禁止当作无记录
+      throw new ToolInvokeError('INVALID_RESPONSE 工具应答缺少 record 字段')
+    }
+    // record 显式为 null 是唯一的"无记录"信号
+    if (payload.record === null) return null
+    return assertResponseRecord(payload.record, input.date)
   }
 }

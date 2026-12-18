@@ -250,6 +250,46 @@ describe('T04 存储失败分类', () => {
   })
 })
 
+describe('T04 回归：异常存储响应不得判为无记录', () => {
+  it('storage/get 返回空对象（缺 value 与 exists）→ 报结构异常而非无记录', async () => {
+    harness.aps.getOverride = () => ({})
+    const response = await harness.invoke('getDay', { date: '2026-12-17' })
+    const result = response.result as { success: boolean; error?: string }
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/^STORAGE_UNAVAILABLE /)
+  })
+
+  it('storage/get 返回 {value: null}（本地旧形状显式未命中）→ 视为无记录', async () => {
+    harness.aps.getOverride = () => ({ value: null })
+    const response = await harness.invoke('getDay', { date: '2026-12-17' })
+    expect(response.result).toEqual({ success: true, data: { record: null } })
+  })
+
+  it('storage/get exists:true 但缺 value 字段 → 报结构异常', async () => {
+    harness.aps.getOverride = () => ({ exists: true })
+    const response = await harness.invoke('getDay', { date: '2026-12-17' })
+    const result = response.result as { success: boolean; error?: string }
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/^STORAGE_UNAVAILABLE /)
+  })
+
+  it('storage/get exists 为畸形值（非布尔）→ 报结构异常', async () => {
+    harness.aps.getOverride = () => ({ exists: 'yes' })
+    const response = await harness.invoke('getDay', { date: '2026-12-17' })
+    const result = response.result as { success: boolean; error?: string }
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/^STORAGE_UNAVAILABLE /)
+  })
+
+  it('storage/get exists 缺失且 value 为畸形记录 → 报结构损坏而非无记录', async () => {
+    harness.aps.getOverride = () => ({ value: { date: '2026-12-17', broken: true } })
+    const response = await harness.invoke('getDay', { date: '2026-12-17' })
+    const result = response.result as { success: boolean; error?: string }
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/^STORAGE_UNAVAILABLE /)
+  })
+})
+
 describe('进程生命周期', () => {
   it('stdin 关闭后进程以 0 退出（长驻进程契约）', async () => {
     const code = await harness.close()
