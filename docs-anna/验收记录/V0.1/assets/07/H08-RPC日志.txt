@@ -1,0 +1,82 @@
+RPC LOG
+06:51:04.371iframe allow: (none)
+06:51:04.373session created: sess-1 wid=95c56576-6a96-46b5-8edc-46837e2f5edd
+06:51:06.277→ req window.hello {}
+06:51:06.289← res ok window.hello {"capabilities":{"host_api_version":"0.1.0"},"view_meta":{"name":"main","title":"豆丁健身","entry":null,"min_size":{"w":320,"h":240},"default_size":{"w":480,"h":720},"max_size":null,"resizable":true,"movable":true,"single_instance":false,"chrome":"solid","transparent":false},"app":{"id":1,"slug":"anna","name":"anna"},"entry_payload":{},"runtime_state":{},"geometry":{},"is_resume":false}
+06:51:06.292→ req window.ready {}
+06:51:06.312→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-18"},"timeoutMs":30000}
+06:51:06.352→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getHome","args":{"today":"2026-12-18"},"timeoutMs":30000}
+06:51:06.370← res ok window.ready {"ok":true}
+06:51:06.863← res ok tools.invoke {"record":null}
+06:51:06.871← res ok tools.invoke {"today":null,"week":[],"recent":[]}
+06:51:16.920→ req window.ready {}
+06:51:16.936← res ok window.ready {"ok":true}
+06:51:26.899→ req window.ready {}
+06:51:26.907← res ok window.ready {"ok":true}
+06:51:36.296→ req window.ready {}
+06:51:36.301← res ok window.ready {"ok":true}
+06:51:46.304→ req window.ready {}
+06:51:46.307← res ok window.ready {"ok":true}
+06:51:56.305→ req window.ready {}
+06:51:56.310← res ok window.ready {"ok":true}
+06:52:06.911→ req window.ready {}
+06:52:06.916← res ok window.ready {"ok":true}
+06:52:17.154→ req window.ready {}
+06:52:17.178← res ok window.ready {"ok":true}
+06:52:30.233→ req window.ready {}
+06:52:30.527← res ok window.ready {"ok":true}
+06:52:36.292→ req window.ready {}
+06:52:36.294← res ok window.ready {"ok":true}
+06:52:46.303→ req window.ready {}
+06:52:46.307← res ok window.ready {"ok":true}
+06:52:49.538→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"saveDay","args":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45,"notes":"卧推渐进超负荷","today":"2026-12-18"},"timeoutMs":30000}
+06:52:49.565← res ok tools.invoke {"record":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45,"notes":"卧推渐进超负荷"}}
+06:52:49.566→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-18"},"timeoutMs":30000}
+06:52:49.570← res ok tools.invoke {"record":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45,"notes":"卧推渐进超负荷"}}
+06:52:49.572→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getHome","args":{"today":"2026-12-18"},"timeoutMs":30000}
+06:52:49.574→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-18"},"timeoutMs":30000}
+06:52:49.580← res ok tools.invoke {"today":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45,"notes":"卧推渐进超负荷"},"week":[{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45}],"recent":[]}
+06:52:49.580← res ok tools.invoke {"record":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45,"notes":"卧推渐进超负荷"}}
+06:52:49.688← event runtime_state_synced {"window_uuid":"95c56576-6a96-46b5-8edc-46837e2f5edd","patch":{"workouts/v1/2026-12-18":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":45,"notes":"卧推渐进超负荷"}}}
+06:52:56.306→ req window.ready {}
+06:52:56.309← res ok window.ready {"ok":true}
+06:52:59.911→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"saveDay","args":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷","today":"2026-12-18"},"timeoutMs":30000}
+06:52:59.915← res ok tools.invoke {"record":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷"}}
+06:52:59.916→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-18"},"timeoutMs":30000}
+06:52:59.919← res ok tools.invoke {"record":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷"}}
+06:52:59.920→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getHome","args":{"today":"2026-12-18"},"timeoutMs":30000}
+06:52:59.921→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-18"},"timeoutMs":30000}
+06:52:59.925← res ok tools.invoke {"today":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷"},"week":[{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40}],"recent":[]}
+06:52:59.926← res ok tools.invoke {"record":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷"}}
+06:53:00.035← event runtime_state_synced {"window_uuid":"95c56576-6a96-46b5-8edc-46837e2f5edd","patch":{"workouts/v1/2026-12-18":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷"}}}
+06:53:06.297→ req window.ready {}
+06:53:06.299← res ok window.ready {"ok":true}
+06:53:16.908→ req window.ready {}
+06:53:16.915← res ok window.ready {"ok":true}
+06:53:20.646→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-17"},"timeoutMs":30000}
+06:53:20.651← res ok tools.invoke {"record":null}
+06:53:26.910→ req window.ready {}
+06:53:26.914← res ok window.ready {"ok":true}
+06:53:36.960→ req window.ready {}
+06:53:36.997← res ok window.ready {"ok":true}
+06:53:46.908→ req window.ready {}
+06:53:46.913← res ok window.ready {"ok":true}
+06:53:56.916→ req window.ready {}
+06:53:56.923← res ok window.ready {"ok":true}
+06:54:06.910→ req window.ready {}
+06:54:06.914← res ok window.ready {"ok":true}
+06:54:16.901→ req window.ready {}
+06:54:16.905← res ok window.ready {"ok":true}
+06:54:26.912→ req window.ready {}
+06:54:26.916← res ok window.ready {"ok":true}
+06:54:49.345→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"saveDay","args":{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30,"notes":null,"today":"2026-12-18"},"timeoutMs":30000}
+06:54:49.363← res ok tools.invoke {"record":{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30,"notes":null}}
+06:54:49.363→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-17"},"timeoutMs":30000}
+06:54:49.374← res ok tools.invoke {"record":{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30,"notes":null}}
+06:54:49.375→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getHome","args":{"today":"2026-12-18"},"timeoutMs":30000}
+06:54:49.384→ req tools.invoke {"tool_id":"tool-dev-douding-fitness-fitness","method":"getDay","args":{"date":"2026-12-17"},"timeoutMs":30000}
+06:54:49.385← res ok tools.invoke {"today":{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40,"notes":"卧推渐进超负荷"},"week":[{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30},{"date":"2026-12-18","bodyParts":["胸"],"durationMinutes":40}],"recent":[{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30}]}
+06:54:49.392← res ok tools.invoke {"record":{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30,"notes":null}}
+06:54:49.558← event runtime_state_synced {"window_uuid":"95c56576-6a96-46b5-8edc-46837e2f5edd","patch":{"workouts/v1/2026-12-17":{"date":"2026-12-17","bodyParts":["腿"],"durationMinutes":30,"notes":null}}}
+06:54:57.431→ req window.ready {}
+06:54:57.486← res ok window.ready {"ok":true}
